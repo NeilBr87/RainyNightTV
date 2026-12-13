@@ -1,16 +1,13 @@
 .App {
-  min-height: 100vh;
+    min-height: 100vh;
+    min-height: 100dvh;
 }
 
 .page {
-  animation: pageIn 0.35s ease both;
+    animation: pageIn 0.5s var(--ease) backwards;
 }
 
 @keyframes pageIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .page { animation: none; }
+    from { opacity: 0; }
+    to { opacity: 1; }
 }

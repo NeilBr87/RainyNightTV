@@ -144,6 +144,15 @@ export function episodePath(show, number) {
     return `/shows/${show.slug}/episodes/${number}`;
 }
 
+export function getEpisode(show, number) {
+    return show.episodes.find((ep) => String(ep.number) === String(number)) || null;
+}
+
+export function episodeCountLabel(show) {
+    const n = show.episodes.length;
+    return `${n} ${n === 1 ? 'episode' : 'episodes'}`;
+}
+
 // Warm the browser cache for above-the-fold artwork (called while the splash plays).
 export function preloadArtwork() {
     const urls = [featuredShow.hero, ...shows.map((s) => s.poster), ...shorts.map((s) => s.poster)];

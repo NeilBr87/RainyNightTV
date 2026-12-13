@@ -1,0 +1,404 @@
+/* ==========================================================================
+   Rows
+   ========================================================================== */
+
+.row {
+    position: relative;
+    margin-top: 34px;
+    animation: riseIn 0.6s var(--ease) backwards;
+}
+
+.rowHead {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 var(--gutter);
+    margin-bottom: 12px;
+}
+
+.rowHeading {
+    min-width: 0;
+}
+
+.rowTitle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.12rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.rowSub {
+    margin-top: 3px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-faint);
+}
+
+.rowLink {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-dim);
+    transition: color 0.2s ease;
+}
+
+.rowLink svg {
+    width: 15px;
+    height: 15px;
+}
+
+.rowViewport {
+    position: relative;
+}
+
+.rowScroller {
+    display: flex;
+    gap: 12px;
+    padding: 4px var(--gutter) 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.rowScroller::-webkit-scrollbar {
+    display: none;
+}
+
+.rowArrow {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 3;
+    display: none;
+    width: var(--gutter);
+    min-width: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.rowArrow svg {
+    width: 28px;
+    height: 28px;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+    transition: transform 0.25s var(--ease);
+}
+
+.rowArrowPrev {
+    left: 0;
+    background: linear-gradient(90deg, rgba(5, 7, 11, 0.9), rgba(5, 7, 11, 0));
+}
+
+.rowArrowNext {
+    right: 0;
+    background: linear-gradient(270deg, rgba(5, 7, 11, 0.9), rgba(5, 7, 11, 0));
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .rowArrow { display: flex; }
+    .rowViewport:hover .rowArrow { opacity: 1; }
+    .rowArrow:hover svg { transform: scale(1.2); }
+    .rowLink:hover { color: var(--text); }
+}
+
+/* ==========================================================================
+   Cards (shared)
+   ========================================================================== */
+
+.card {
+    position: relative;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scroll-snap-align: start;
+    -webkit-touch-callout: none;
+}
+
+.card:focus-visible {
+    outline: none;
+}
+
+.card:focus-visible .posterArt,
+.card:focus-visible .episodeCardThumb {
+    box-shadow: 0 0 0 2px var(--accent), var(--shadow-card);
+}
+
+.posterArt,
+.episodeCardThumb {
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    transform: translateZ(0);
+    transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
+}
+
+/* Hairline inner ring gives artwork a crisp, glassy edge on dark backgrounds. */
+.posterArt::after,
+.episodeCardThumb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+}
+
+.card:active .posterArt,
+.card:active .episodeCardThumb {
+    transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .card:hover .posterArt,
+    .card:hover .episodeCardThumb {
+        transform: translateY(-4px) scale(1.025);
+        box-shadow: var(--shadow-float);
+    }
+}
+
+/* ==========================================================================
+   Poster card (square artwork)
+   ========================================================================== */
+
+.posterCard {
+    width: clamp(140px, 41vw, 216px);
+}
+
+.posterImage {
+    width: 100%;
+}
+
+.posterBadge {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    height: 20px;
+    padding: 0 7px;
+    font-size: 0.6rem;
+    background: rgba(5, 7, 11, 0.55);
+}
+
+.posterExternal {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(5, 7, 11, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.posterExternal svg {
+    width: 13px;
+    height: 13px;
+}
+
+.posterCaption,
+.episodeCardText {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 2px;
+    min-width: 0;
+}
+
+.posterTitle,
+.episodeCardTitle {
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.posterMeta,
+.episodeCardNote {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   Episode card (16:9 still)
+   ========================================================================== */
+
+.episodeCard {
+    width: clamp(232px, 72vw, 340px);
+}
+
+.episodeCardKicker {
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.episodeCard.isCurrent .episodeCardThumb {
+    box-shadow: 0 0 0 2px var(--accent), var(--shadow-card);
+}
+
+.episodeCard.isCurrent .episodeCardNote {
+    color: var(--accent);
+}
+
+.episodeCardProgress {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+}
+
+.watchedBadge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #05070b;
+    box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.6);
+}
+
+.watchedBadge svg {
+    width: 13px;
+    height: 13px;
+}
+
+/* ==========================================================================
+   Play glyph & progress
+   ========================================================================== */
+
+.playGlyph {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--glyph-size, 46px);
+    height: var(--glyph-size, 46px);
+    border-radius: 50%;
+    background: rgba(8, 11, 16, 0.45);
+    box-shadow:
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.6),
+        0 6px 20px -6px rgba(0, 0, 0, 0.6);
+    color: #fff;
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    translate: -50% -50%;
+    transition: background 0.3s ease, color 0.3s ease, transform 0.35s var(--ease), opacity 0.3s ease;
+}
+
+.playGlyph svg {
+    width: 40%;
+    height: 40%;
+    margin-left: 8%;
+}
+
+/* Browse rows keep artwork clean; the button appears on hover. */
+.episodeCard .playGlyph {
+    opacity: 0;
+    transform: scale(0.85);
+}
+
+.episodeCard.hasGlyph .playGlyph,
+.card:focus-visible .playGlyph {
+    opacity: 1;
+    transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .card:hover .playGlyph {
+        opacity: 1;
+        background: rgba(255, 255, 255, 0.92);
+        color: #05070b;
+        transform: scale(1.06);
+    }
+}
+
+.progress {
+    display: block;
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.24);
+    overflow: hidden;
+}
+
+.progressFill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+    transform-origin: left center;
+    transition: transform 0.4s var(--ease);
+}
+
+/* Animated equaliser for the episode that is playing right now. */
+.nowPlaying {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    background: rgba(5, 7, 11, 0.55);
+}
+
+.nowPlaying i {
+    width: 3px;
+    height: 16px;
+    border-radius: 2px;
+    background: var(--accent);
+    transform-origin: bottom;
+    animation: eq 0.9s ease-in-out infinite;
+}
+
+.nowPlaying i:nth-child(2) { animation-delay: -0.3s; }
+.nowPlaying i:nth-child(3) { animation-delay: -0.6s; }
+
+@keyframes eq {
+    0%, 100% { transform: scaleY(0.35); }
+    50% { transform: scaleY(1); }
+}
+
+@media (min-width: 1100px) {
+    .row { margin-top: 44px; }
+    .rowTitle { font-size: 1.3rem; }
+    .rowScroller { gap: 16px; }
+    .posterCard { width: 232px; }
+    .episodeCard { width: 360px; }
+}

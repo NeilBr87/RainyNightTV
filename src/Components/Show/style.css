@@ -1,220 +1,551 @@
 .showPage {
-    padding-bottom: calc(40px + env(safe-area-inset-bottom));
+    position: relative;
+    padding-bottom: calc(24px + var(--safe-bottom));
+    isolation: isolate;
 }
+
+/* The show's own colours, blurred into the page behind everything. */
+.showAmbient {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: min(150vw, 1100px);
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 35%, transparent 90%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 35%, transparent 90%);
+}
+
+.showAmbient span {
+    position: absolute;
+    inset: -15%;
+    background-size: cover;
+    background-position: center;
+    filter: blur(60px) saturate(1.5) brightness(0.6);
+    opacity: 0.65;
+}
+
+/* --------------------------------------------------------------------------
+   Hero
+   -------------------------------------------------------------------------- */
 
 .showHero {
     position: relative;
-    max-height: 62vh;
-    overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 64%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 64%, transparent 100%);
 }
 
 .showHeroImage {
     width: 100%;
 }
 
-.showHeroShade {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(15, 16, 19, 0) 55%, var(--bg) 100%);
-    pointer-events: none;
+.showHeroImage img {
+    animation: heroSettle 1.6s var(--ease) backwards;
 }
+
+@keyframes heroSettle {
+    from { transform: scale(1.06); }
+    to { transform: none; }
+}
+
+/* --------------------------------------------------------------------------
+   Body
+   -------------------------------------------------------------------------- */
 
 .showBody {
     position: relative;
-    margin-top: -12px;
+    margin-top: -56px;
     padding: 0 var(--gutter);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
+    animation: riseIn 0.6s var(--ease) 0.05s backwards;
 }
 
-.showTitle {
-    font-size: 1.7rem;
-    line-height: 1.15;
-}
-
-.showMeta {
+.showTags {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: 0.8rem;
+    font-weight: 700;
     color: var(--text-dim);
 }
 
-.showBadge {
-    padding: 1px 6px;
-    border: 1px solid var(--text-faint);
-    border-radius: 3px;
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--text);
+.showWatched {
+    color: var(--accent);
+}
+
+.showTitle {
+    font-size: clamp(2rem, 9vw, 2.6rem);
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+}
+
+.showActions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 2px;
 }
 
 .showPlay {
     width: 100%;
+    height: 50px;
+    font-size: 1rem;
+}
+
+.showResume {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-faint);
+}
+
+.showResume .progress {
+    flex: 1;
 }
 
 .showBlurb {
-    font-size: 0.92rem;
-    line-height: 1.55;
+    font-size: 0.95rem;
+    line-height: 1.65;
     color: var(--text-dim);
 }
 
-/* Disclaimer */
-.disclaimer {
-    align-self: flex-start;
-    max-width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 8px 12px;
-    border: 1px solid rgba(212, 200, 135, 0.35);
+/* --------------------------------------------------------------------------
+   Disclaimer notice
+   -------------------------------------------------------------------------- */
+
+.notice {
     border-radius: var(--radius);
-    background: rgba(212, 200, 135, 0.08);
-    color: #e8dca0;
+    background: rgba(255, 255, 255, 0.04);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: background-color 0.3s ease;
+}
+
+.notice.isOpen {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.noticeHeader {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 14px;
+    border: none;
+    background: none;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text-dim);
     text-align: left;
     cursor: pointer;
 }
 
-.disclaimerHeader {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.82rem;
-    font-weight: 800;
+.noticeHeader span {
+    flex: 1;
 }
 
-.disclaimerIcon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+.noticeIcon {
     width: 18px;
     height: 18px;
-    border-radius: 50%;
-    background: #d4c887;
-    color: #111;
-    font-size: 0.72rem;
-    font-weight: 900;
+    color: #e9cf86;
 }
 
-.disclaimerChevron {
-    width: 16px;
-    height: 16px;
-    transition: transform 0.2s ease;
+.noticeChevron {
+    width: 18px;
+    height: 18px;
+    color: var(--text-faint);
+    transition: transform 0.35s var(--ease);
 }
 
-.disclaimer.isOpen .disclaimerChevron {
+.notice.isOpen .noticeChevron {
     transform: rotate(180deg);
 }
 
-.disclaimerMessage {
-    font-size: 0.82rem;
-    line-height: 1.5;
-    color: rgba(232, 220, 160, 0.85);
+/* Animate to auto height with the grid-rows trick. */
+.noticeBody {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.4s var(--ease);
 }
 
-/* Tabs */
+.notice.isOpen .noticeBody {
+    grid-template-rows: 1fr;
+}
+
+.noticeBody p {
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 14px 0 42px;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: var(--text-faint);
+    transition: padding 0.4s var(--ease);
+}
+
+.notice.isOpen .noticeBody p {
+    padding-bottom: 14px;
+}
+
+/* --------------------------------------------------------------------------
+   Tabs
+   -------------------------------------------------------------------------- */
+
 .tabs {
+    position: relative;
     display: flex;
-    gap: 22px;
-    margin-top: 8px;
-    border-top: 1px solid var(--line);
+    gap: 26px;
+    margin-top: 12px;
+    border-bottom: 1px solid var(--line);
 }
 
 .tab {
     position: relative;
-    padding: 14px 0 6px;
+    padding: 12px 0 14px;
     border: none;
     background: none;
-    font-size: 0.95rem;
+    font-size: 0.94rem;
     font-weight: 800;
     color: var(--text-faint);
     cursor: pointer;
-    transition: color 0.2s ease;
+    transition: color 0.25s ease;
 }
 
 .tab.isActive {
     color: var(--text);
 }
 
-.tab.isActive::before {
-    content: '';
+.tabIndicator {
     position: absolute;
-    top: -1px;
     left: 0;
-    right: 0;
+    bottom: -1px;
     height: 3px;
+    border-radius: 3px 3px 0 0;
     background: var(--accent);
+    box-shadow: 0 0 14px var(--accent-glow);
+    transition: transform 0.45s var(--ease), width 0.45s var(--ease);
 }
 
-/* Episodes */
-.episodeList {
+@media (hover: hover) and (pointer: fine) {
+    .tab:hover { color: var(--text-dim); }
+    .tab.isActive:hover { color: var(--text); }
+}
+
+.tabPanel {
+    animation: fadeIn 0.35s ease backwards;
+}
+
+/* --------------------------------------------------------------------------
+   Episode list
+   -------------------------------------------------------------------------- */
+
+.epList {
     list-style: none;
-    margin: 0;
+    margin: 4px 0 0;
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 6px;
 }
 
-.episodeItem {
+.epRow {
     display: flex;
     align-items: center;
     gap: 14px;
+    padding: 8px;
+    margin: 0 -8px;
+    border-radius: var(--radius);
+    transition: background-color 0.25s ease;
 }
 
-.episodeItem:active .episodeThumb {
+.epRowThumb {
+    --glyph-size: 38px;
+    position: relative;
+    flex: 0 0 44%;
+    max-width: 240px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    transform: translateZ(0);
+    transition: transform 0.4s var(--ease);
+}
+
+.epRowThumb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+}
+
+.epRow:active .epRowThumb {
     transform: scale(0.97);
 }
 
-.episodeThumb {
-    position: relative;
-    flex: 0 0 42%;
-    border-radius: 4px;
-    overflow: hidden;
-    transition: transform 0.15s ease;
+.epRowProgress {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
 }
 
-.episodeThumbPlay {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 34px;
-    height: 34px;
-    margin: -17px 0 0 -17px;
+.epRowText {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.epRowText h3 {
+    font-size: 0.98rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+}
+
+.epRowText p {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-faint);
+}
+
+.epRowText p svg {
+    width: 14px;
+    height: 14px;
+}
+
+.epRowText p.isWatched,
+.epRowText p.isStarted {
+    color: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .epRow:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .epRow:hover .playGlyph {
+        background: rgba(255, 255, 255, 0.92);
+        color: #05070b;
+    }
+}
+
+.epRow:focus-visible {
+    outline-offset: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Empty tab
+   -------------------------------------------------------------------------- */
+
+.comingSoon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+    padding: 36px 16px;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-faint);
+}
+
+.comingSoonIcon {
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    background: rgba(0, 0, 0, 0.45);
+    background: rgba(255, 255, 255, 0.06);
 }
 
-.episodeThumbPlay svg {
-    width: 14px;
-    height: 14px;
-    margin-left: 2px;
+.comingSoonIcon svg {
+    width: 20px;
+    height: 20px;
 }
 
-.episodeText h3 {
-    font-size: 0.95rem;
+.showMore {
+    margin-top: 16px;
 }
 
-.episodeText p {
-    margin-top: 2px;
-    font-size: 0.8rem;
-    color: var(--text-faint);
+/* --------------------------------------------------------------------------
+   Toast
+   -------------------------------------------------------------------------- */
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + var(--safe-bottom));
+    z-index: 120;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    background: rgba(240, 244, 250, 0.96);
+    color: #05070b;
+    font-size: 0.86rem;
+    font-weight: 800;
+    box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.7);
+    translate: -50% 0;
+    animation: toastIn 2.2s var(--ease) both;
 }
 
-.comingSoon {
-    padding: 28px 16px;
-    border: 1px dashed var(--line);
-    border-radius: var(--radius);
-    text-align: center;
-    color: var(--text-faint);
-    font-weight: 700;
+.toast svg {
+    width: 16px;
+    height: 16px;
+}
+
+@keyframes toastIn {
+    0% { opacity: 0; transform: translateY(16px) scale(0.96); }
+    12% { opacity: 1; transform: none; }
+    85% { opacity: 1; transform: none; }
+    100% { opacity: 0; transform: translateY(8px); }
+}
+
+/* --------------------------------------------------------------------------
+   Tablets & landscape phones
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 600px) and (max-width: 899px) {
+    .showHero {
+        max-height: 72vh;
+        overflow: hidden;
+    }
+
+    .showBody {
+        margin-top: -40px;
+    }
+
+    .showActions {
+        flex-direction: row;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .showPlay {
+        width: auto;
+        min-width: 240px;
+        padding: 0 28px;
+    }
+
+    .showResume {
+        flex: 0 1 240px;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Wide screens: artwork on the left, details on the right.
+   -------------------------------------------------------------------------- */
+
+@media (min-width: 900px) {
+    .showAmbient {
+        height: 900px;
+    }
+
+    .showLayout {
+        display: grid;
+        grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+        align-items: start;
+        gap: clamp(40px, 5vw, 72px);
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: calc(var(--nav-h) + var(--safe-top) + 28px) var(--gutter) 0;
+    }
+
+    .showHero {
+        position: sticky;
+        top: calc(var(--nav-h) + 28px);
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: var(--shadow-float), 0 0 0 1px rgba(255, 255, 255, 0.08);
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    .showBody {
+        margin-top: 8px;
+        padding: 0;
+        gap: 16px;
+    }
+
+    .showTitle {
+        font-size: clamp(2.6rem, 4vw, 3.6rem);
+    }
+
+    .showActions {
+        flex-direction: row;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .showPlay {
+        width: auto;
+        min-width: 220px;
+        padding: 0 28px;
+    }
+
+    .showResume {
+        flex: 0 1 260px;
+    }
+
+    .showBlurb {
+        max-width: 62ch;
+        font-size: 1rem;
+    }
+
+    .notice {
+        max-width: 62ch;
+    }
+
+    .epList {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 22px 18px;
+        margin-top: 10px;
+    }
+
+    .epRow {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 0;
+        margin: 0;
+    }
+
+    .epRowThumb {
+        flex: none;
+        max-width: none;
+    }
+
+    .epRowText {
+        padding: 0 2px;
+    }
+
+    .showMore {
+        max-width: none;
+        margin-top: 40px;
+    }
+}
+
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+    .epRow:hover {
+        background: none;
+    }
+
+    .epRow:hover .epRowThumb {
+        transform: translateY(-4px) scale(1.02);
+    }
 }

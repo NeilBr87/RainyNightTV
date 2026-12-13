@@ -1,84 +1,88 @@
-.logoPopContainer {
-  position: fixed;
-  inset: 0;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  background: black;
-  overflow: hidden;
-
-  animation: fadeScreen 5s forwards;
-  z-index: 9999;
+.splash {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(120% 80% at 50% 45%, #0b1220 0%, #05070b 60%, #020305 100%);
+    overflow: hidden;
+    cursor: pointer;
+    transition: opacity 0.6s ease, transform 0.6s var(--ease), filter 0.6s ease;
 }
 
-.logoPopImage {
-  width: 70vw;
-  max-width: 420px;
-
-  opacity: 0;
-
-  animation:
-    logoIntro 1.4s ease-out forwards,
-    logoPulse 2s ease-in-out 1.4s,
-    logoFadeOut 1s ease forwards 4s;
-}
-
-/* Initial pop-in */
-@keyframes logoIntro {
-  0% {
-    transform: scale(0.3);
+.splash.isLeaving {
     opacity: 0;
-    filter: blur(10px);
-  }
-
-  60% {
-    transform: scale(1.08);
-    opacity: 1;
-    filter: blur(0);
-  }
-
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
+    transform: scale(1.04);
+    filter: blur(6px);
+    pointer-events: none;
 }
 
-/* Slight breathing effect */
-@keyframes logoPulse {
-  0% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.03);
-  }
-
-  100% {
-    transform: scale(1);
-  }
-}
-
-/* Fade logo out */
-@keyframes logoFadeOut {
-  to {
+.splash .rain {
     opacity: 0;
-    transform: scale(1.08);
-  }
+    animation:
+        rainFall 0.9s linear infinite,
+        splashRainIn 1.2s ease 0.1s forwards;
 }
 
-/* Fade entire screen */
-@keyframes fadeScreen {
-  0% {
-    opacity: 1;
-  }
+@keyframes splashRainIn {
+    to { opacity: 0.55; }
+}
 
-  85% {
-    opacity: 1;
-  }
-
-  100% {
+.splashGlow {
+    position: absolute;
+    width: 90vmin;
+    height: 90vmin;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(108, 180, 255, 0.28) 0%, rgba(108, 180, 255, 0.08) 40%, transparent 70%);
     opacity: 0;
-  }
+    animation: glowIn 1.6s ease 0.3s forwards, glowPulse 3s ease-in-out 1.9s infinite;
+}
+
+@keyframes glowIn {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes glowPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.splashLogo {
+    position: relative;
+    width: 64vw;
+    max-width: 340px;
+    opacity: 0;
+    animation: logoIn 1.3s var(--ease) 0.15s forwards;
+}
+
+@keyframes logoIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.86);
+        filter: blur(14px) brightness(1.6);
+    }
+    60% {
+        opacity: 1;
+        filter: blur(0) brightness(1.15);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0) brightness(1);
+    }
+}
+
+.splashTagline {
+    position: absolute;
+    bottom: calc(48px + var(--safe-bottom));
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    opacity: 0;
+    animation: riseIn 0.9s var(--ease) 0.9s forwards;
 }
