@@ -1,6 +1,7 @@
 // Watch progress, kept in localStorage so "Continue watching" and resume work
 // across visits without any backend.
 import { useSyncExternalStore } from 'react';
+import { episodeCode } from './shows';
 
 const KEY = 'rnt.progress.v1';
 const EVENT = 'rnt:progress';
@@ -113,10 +114,10 @@ function latestEntryForShow(progress, show) {
 export function resumePoint(progress, show) {
     const latest = latestEntryForShow(progress, show);
     const first = show.episodes[0];
-    if (!latest) return { episode: first, entry: null, label: show.episodes.length > 1 ? 'Play episode 1' : 'Play' };
+    if (!latest) return { episode: first, entry: null, label: show.episodes.length > 1 ? `Play ${episodeCode(show, first)}` : 'Play' };
 
     if (!isFinished(latest.entry)) {
-        return { episode: latest.episode, entry: latest.entry, label: `Resume episode ${latest.episode.number}` };
+        return { episode: latest.episode, entry: latest.entry, label: `Resume ${episodeCode(show, latest.episode)}` };
     }
 
     const next = show.episodes.find((ep) => ep.number === latest.episode.number + 1);
@@ -126,7 +127,7 @@ export function resumePoint(progress, show) {
         return {
             episode: next,
             entry: resume ? nextEntry : null,
-            label: `${resume ? 'Resume' : 'Play'} episode ${next.number}`,
+            label: `${resume ? 'Resume' : 'Play'} ${episodeCode(show, next)}`,
         };
     }
     return { episode: first, entry: null, label: 'Watch again' };

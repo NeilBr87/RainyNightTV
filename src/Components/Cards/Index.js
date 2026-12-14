@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SmartImage from '../SmartImage/Index.js';
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, ExternalIcon, PlayIcon } from '../icons.js';
-import { episodePath } from '../../data/shows';
+import { episodeName, episodePath } from '../../data/shows';
 import { formatRemaining, fractionOf, isFinished } from '../../data/progress';
 import './style.css';
 
@@ -119,7 +119,7 @@ export function PosterCard({ item, to, href, meta, priority = false }) {
 }
 
 // `glyph`: 'always' shows the play button, 'hover' only reveals it on hover (mouse users).
-export function EpisodeCard({ show, episode, entry, kicker, note, replace = false, current = false, glyph = 'hover' }) {
+export function EpisodeCard({ show, episode, entry, kicker, note, title, replace = false, current = false, glyph = 'hover' }) {
     const finished = isFinished(entry);
     const fraction = fractionOf(entry);
     const status = current ? 'Now playing' : note || (finished ? 'Watched' : fraction > 0 ? formatRemaining(entry) : '');
@@ -149,7 +149,7 @@ export function EpisodeCard({ show, episode, entry, kicker, note, replace = fals
             </div>
             <div className="episodeCardText">
                 {kicker && <span className="episodeCardKicker">{kicker}</span>}
-                <span className="episodeCardTitle">{episode.title}</span>
+                <span className="episodeCardTitle">{title || episodeName(show, episode)}</span>
                 {status && <span className="episodeCardNote">{status}</span>}
             </div>
         </Link>

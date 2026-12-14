@@ -5,7 +5,7 @@ import Hero from '../Hero/Index.js';
 import HelpModal from '../HelpModal/Index.js';
 import { EpisodeCard, PosterCard, Row } from '../Cards/Index.js';
 import { ChevronRightIcon } from '../icons.js';
-import { episodeCountLabel, shorts, showPath, shows } from '../../data/shows';
+import { episodeCountLabel, hasSeasons, lengthLabel, shorts, showPath, shows } from '../../data/shows';
 import { continueWatching, getEntry, useProgress } from '../../data/progress';
 import logoMark from '../../assets/img/logo-mark.webp';
 import twizlLogo from '../../assets/img/twizl.webp';
@@ -56,7 +56,7 @@ export default function Home() {
                             key={show.slug}
                             item={show}
                             to={showPath(show)}
-                            meta={`${show.genre} · ${episodeCountLabel(show)}`}
+                            meta={`${show.genre} · ${lengthLabel(show)}`}
                             priority={i < 3}
                         />
                     ))}
@@ -67,7 +67,7 @@ export default function Home() {
                         key={show.slug}
                         id={`row-${show.slug}`}
                         title={show.title}
-                        subtitle={`${show.badge} · ${episodeCountLabel(show)}`}
+                        subtitle={`${hasSeasons(show) ? lengthLabel(show) : show.badge} · ${episodeCountLabel(show)}`}
                         variant="episode"
                         action={
                             <Link to={showPath(show)} className="rowLink">

@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useOutletContext, useParams } from 'react-
 import SmartImage from '../SmartImage/Index.js';
 import { EpisodeCard, PlayGlyph } from '../Cards/Index.js';
 import { ChevronDownIcon, ChevronRightIcon, PlayIcon, ReplayIcon } from '../icons.js';
-import { episodePath, getEpisode, showPath } from '../../data/shows';
+import { episodeName, episodePath, getEpisode, getSeason, hasSeasons, showPath } from '../../data/shows';
 import { formatClock, getEntry, isFinished, isStarted, readEntry, saveProgress, useProgress } from '../../data/progress';
 import './style.css';
 
@@ -53,7 +53,7 @@ function UpNext({ show, next, onPlay, onCancel }) {
             </div>
             <div className="endCardBody">
                 <span className="endCardKicker">Up next in {left}</span>
-                <h2 className="endCardTitle">{next.title}</h2>
+                <h2 className="endCardTitle">{episodeName(show, next)}</h2>
                 <p className="endCardSub">{show.title}</p>
                 <div className="endCardActions">
                     <button className="btn btnPrimary countdownButton" onClick={onPlay}>
@@ -111,6 +111,7 @@ function PlayerView({ show, episode }) {
     const [wide, setWide] = useState(false);
     const playerRef = useRef(null);
     const panelRef = useRef(null);
+    const stripRef = useRef(null);
 
     const { slug } = show;
     const { number } = episode;
@@ -163,6 +164,13 @@ function PlayerView({ show, episode }) {
         return () => window.clearTimeout(timer);
     }, [resumedAt]);
 
+    // Start the episode strip on the one that's playing (e.g. S2:E1 at the far end).
+    useEffect(() => {
+        const strip = stripRef.current;
+        const current = strip && strip.querySelector('.isCurrent');
+        if (current) strip.scrollLeft = current.offsetLeft - strip.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
+    }, []);
+
     function onLoadedMetadata() {
         const video = videoRef.current;
         if (video && video.videoWidth && video.videoHeight) setWide(video.videoWidth > video.videoHeight);
@@ -200,7 +208,7 @@ function PlayerView({ show, episode }) {
             className={`player ${idle ? 'isIdle' : ''} ${wide ? 'isWide' : 'isTall'}`}
             role="dialog"
             aria-modal="true"
-            aria-label={`${show.title}, ${episode.title}`}
+            aria-label={`${show.title}, ${episodeName(show, episode)}`}
             onPointerMove={wake}
             onPointerDown={wake}
         >
@@ -210,14 +218,14 @@ function PlayerView({ show, episode }) {
                 </button>
                 <div className="playerTitle">
                     <span>{show.title}</span>
-                    <strong>{episode.title}</strong>
+                    <strong>{episodeName(show, episode)}</strong>
                 </div>
                 {next ? (
                     <Link
                         to={episodePath(show, next.number)}
                         replace
                         className="btn btnGlass btnRound playerNext"
-                        aria-label={`Next: ${next.title}`}
+                        aria-label={`Next: ${episodeName(show, next)}`}
                     >
                         <ChevronRightIcon />
                     </Link>
@@ -280,7 +288,13 @@ function PlayerView({ show, episode }) {
                     <p>
                         {show.genre}
                         <span className="dot" />
-                        Episode {episode.number} of {show.episodes.length}
+                        {hasSeasons(show) && (
+                            <>
+                                Season {episode.season}
+                                <span className="dot" />
+                            </>
+                        )}
+                        Episode {episode.episode} of {getSeason(show, episode.season).episodes.length}
                     </p>
                 </div>
 
@@ -292,7 +306,7 @@ function PlayerView({ show, episode }) {
                         </div>
                         <div className="nextRowText">
                             <span>Up next</span>
-                            <strong>{next.title}</strong>
+                            <strong>{episodeName(show, next)}</strong>
                         </div>
                         <ChevronRightIcon className="nextRowChevron" />
                     </Link>
@@ -301,7 +315,7 @@ function PlayerView({ show, episode }) {
                 {show.episodes.length > 1 && (
                     <>
                         <h3 className="playerSection">Episodes</h3>
-                        <div className="playerEpisodes">
+                        <div className="playerEpisodes" ref={stripRef}>
                             {show.episodes.map((ep) => (
                                 <EpisodeCard
                                     key={ep.number}
