@@ -1,94 +1,106 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Nav from '../Nav/Index.js';
-import SmartImage from '../SmartImage/Index.js';
+import Hero from '../Hero/Index.js';
 import HelpModal from '../HelpModal/Index.js';
-import { InfoIcon, PlayIcon } from '../icons.js';
-import { episodePath, featuredShow, shorts, showPath, shows } from '../../data/shows';
+import { EpisodeCard, PosterCard, Row } from '../Cards/Index.js';
+import { ChevronRightIcon } from '../icons.js';
+import { episodeCountLabel, shorts, showPath, shows } from '../../data/shows';
+import { continueWatching, getEntry, useProgress } from '../../data/progress';
+import logoMark from '../../assets/img/logo-mark.webp';
 import twizlLogo from '../../assets/img/twizl.webp';
 import './style.css';
 
-function PosterTile({ item, priority }) {
-    return (
-        <>
-            <SmartImage
-                src={item.poster}
-                lqip={item.posterLqip}
-                alt={item.title}
-                ratio="1 / 1"
-                className="posterImage"
-                priority={priority}
-            />
-            {item.badge && <span className="posterBadge">{item.badge}</span>}
-        </>
-    );
-}
-
 export default function Home() {
     const [helpOpen, setHelpOpen] = useState(false);
-    const featured = featuredShow;
+    const progress = useProgress();
+    const resumeList = continueWatching(progress, shows);
+    const bingeable = shows.filter((show) => show.episodes.length > 1);
 
     return (
-        <div className="page home navOffset">
+        <div className="page home">
             <Nav />
 
-            <section className="hero">
-                <SmartImage
-                    src={featured.hero}
-                    lqip={featured.posterLqip}
-                    alt={featured.title}
-                    ratio="1 / 1"
-                    className="heroImage"
-                    priority
-                />
-                <div className="heroShade" />
-                <div className="heroContent">
-                    <p className="heroEyebrow">Almost prestige television</p>
-                    <p className="heroMeta">
-                        <span>{featured.genre}</span>
-                        <span className="dot" />
-                        <span>{featured.episodes.length} episodes</span>
-                    </p>
-                    <div className="heroActions">
-                        <Link to={episodePath(featured, 1)} className="btn btnPrimary">
-                            <PlayIcon className="btnIcon" /> Play
-                        </Link>
-                        <Link to={showPath(featured)} className="btn btnSecondary">
-                            <InfoIcon className="btnIcon" /> More info
-                        </Link>
-                    </div>
-                </div>
-            </section>
+            <Hero items={shows} tagline="Almost prestige television" />
 
-            <section className="row">
-                <h2 className="rowTitle">
-                    Twizl-produced original series
-                    <button className="help" onClick={() => setHelpOpen(true)} aria-label="What's Twizl?">?</button>
-                </h2>
-                <div className="rowScroller">
+            <main className="homeRows">
+                {resumeList.length > 0 && (
+                    <Row id="row-continue" title="Continue watching" variant="episode">
+                        {resumeList.map(({ show, episode, entry, upNext }) => (
+                            <EpisodeCard
+                                key={show.slug}
+                                show={show}
+                                episode={episode}
+                                entry={entry}
+                                kicker={show.title}
+                                note={upNext ? 'Up next' : undefined}
+                                glyph="always"
+                            />
+                        ))}
+                    </Row>
+                )}
+
+                <Row
+                    id="row-series"
+                    title={
+                        <>
+                            Twizl-produced original series
+                            <button className="rowHelp" onClick={() => setHelpOpen(true)} aria-label="What's Twizl?">
+                                ?
+                            </button>
+                        </>
+                    }
+                >
                     {shows.map((show, i) => (
-                        <Link key={show.slug} to={showPath(show)} className="posterTile">
-                            <PosterTile item={show} priority={i < 3} />
-                        </Link>
+                        <PosterCard
+                            key={show.slug}
+                            item={show}
+                            to={showPath(show)}
+                            meta={`${show.genre} · ${episodeCountLabel(show)}`}
+                            priority={i < 3}
+                        />
                     ))}
-                </div>
-            </section>
+                </Row>
 
-            <section className="row">
-                <h2 className="rowTitle">Original shorts</h2>
-                <div className="rowScroller">
+                {bingeable.map((show) => (
+                    <Row
+                        key={show.slug}
+                        id={`row-${show.slug}`}
+                        title={show.title}
+                        subtitle={`${show.badge} · ${episodeCountLabel(show)}`}
+                        variant="episode"
+                        action={
+                            <Link to={showPath(show)} className="rowLink">
+                                See all <ChevronRightIcon />
+                            </Link>
+                        }
+                    >
+                        {show.episodes.map((episode) => (
+                            <EpisodeCard
+                                key={episode.number}
+                                show={show}
+                                episode={episode}
+                                entry={getEntry(progress, show.slug, episode.number)}
+                            />
+                        ))}
+                    </Row>
+                ))}
+
+                <Row id="row-shorts" title="Original shorts">
                     {shorts.map((short) => (
-                        <a key={short.slug} href={short.url} target="_blank" rel="noopener noreferrer" className="posterTile">
-                            <PosterTile item={short} />
-                        </a>
+                        <PosterCard key={short.slug} item={short} href={short.url} meta="Watch on YouTube" />
                     ))}
-                </div>
-            </section>
+                </Row>
+            </main>
 
             <footer className="footer">
-                <p>Written and directed by me</p>
+                <img src={logoMark} alt="" className="footerMark" width="26" height="33" />
+                <p className="footerBrand">
+                    Rainy Night <b>TV</b>
+                </p>
+                <p className="footerLine">Written and directed by me</p>
                 <a href="https://twizl.com/" target="_blank" rel="noopener noreferrer" className="footerPowered">
-                    Powered by <img src={twizlLogo} alt="Twizl" width="22" height="22" />
+                    Powered by <img src={twizlLogo} alt="" width="20" height="20" /> <span>Twizl</span>
                 </a>
             </footer>
 

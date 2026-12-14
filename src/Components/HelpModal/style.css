@@ -1,69 +1,101 @@
-.helpModalOverlay {
+.sheetOverlay {
     position: fixed;
     inset: 0;
-    z-index: 100;
+    z-index: 150;
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    background: rgba(0, 0, 0, 0.7);
-    animation: fadeIn 0.2s ease both;
+    background: rgba(2, 3, 5, 0.6);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: fadeIn 0.25s ease backwards;
 }
 
-.helpModalCard {
+.sheet {
     position: relative;
     width: 100%;
-    max-width: 480px;
-    padding: 28px 24px calc(28px + env(safe-area-inset-bottom));
-    background: var(--surface);
-    border-top: 1px solid var(--line);
-    border-radius: 16px 16px 0 0;
+    max-width: 520px;
+    padding: 30px 24px calc(24px + var(--safe-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(180deg, rgba(26, 31, 42, 0.96) 0%, rgba(14, 18, 25, 0.98) 100%);
+    border-radius: 26px 26px 0 0;
+    box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.1), 0 -30px 80px -20px rgba(0, 0, 0, 0.8);
     text-align: center;
-    animation: sheetUp 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: sheetUp 0.5s var(--ease) backwards;
 }
 
-.helpModalClose {
+.sheetHandle {
     position: absolute;
-    top: 14px;
-    right: 14px;
+    top: 9px;
+    left: 50%;
+    width: 38px;
+    height: 5px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.2);
+    translate: -50% 0;
+}
+
+.sheetClose {
+    position: absolute;
+    top: 16px;
+    right: 16px;
     width: 34px;
     height: 34px;
-    border: none;
-    border-radius: 50%;
-    background: var(--surface-2);
-    cursor: pointer;
 }
 
-.helpModalLogo {
-    display: block;
-    margin: 0 auto 14px;
+.sheetClose svg {
+    width: 16px;
+    height: 16px;
 }
 
-.helpModalHeading {
-    font-size: 1.3rem;
-    margin-bottom: 10px;
+.sheetLogo {
+    margin: 4px 0 16px;
+    border-radius: 14px;
+    box-shadow: 0 12px 30px -10px rgba(0, 200, 170, 0.45);
 }
 
-.helpModalText {
+.sheetHeading {
+    font-size: 1.4rem;
+    letter-spacing: -0.03em;
+    margin-bottom: 12px;
+}
+
+.sheetText {
     font-size: 0.95rem;
-    line-height: 1.6;
+    line-height: 1.65;
     color: var(--text-dim);
-    text-align: left;
 }
 
-.helpModalLink {
-    color: #000;
-    font-weight: 800;
-    background: #fff;
-    padding: 0 4px;
-    border-radius: 3px;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+.sheetCta {
+    width: 100%;
+    margin-top: 22px;
 }
 
 @keyframes sheetUp {
     from { transform: translateY(100%); }
     to { transform: translateY(0); }
+}
+
+@media (min-width: 600px) {
+    .sheetOverlay {
+        align-items: center;
+    }
+
+    .sheet {
+        border-radius: 26px;
+        padding-bottom: 28px;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 40px 100px -20px rgba(0, 0, 0, 0.9);
+        animation-name: sheetPop;
+    }
+
+    .sheetHandle {
+        display: none;
+    }
+}
+
+@keyframes sheetPop {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to { opacity: 1; transform: none; }
 }

@@ -1,0 +1,123 @@
+.desktop {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    overflow: hidden;
+    isolation: isolate;
+    background: radial-gradient(120% 90% at 50% 30%, #0b1220 0%, #05070b 55%, #020305 100%);
+}
+
+.desktop .rain {
+    z-index: -1;
+    opacity: 0.4;
+}
+
+.desktopGlow {
+    position: absolute;
+    top: -20vh;
+    left: 50%;
+    z-index: -1;
+    width: 90vh;
+    height: 90vh;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(108, 180, 255, 0.22) 0%, transparent 65%);
+    translate: -50% 0;
+    pointer-events: none;
+}
+
+.desktopInner {
+    max-width: 720px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    text-align: center;
+    animation: riseIn 0.9s var(--ease) backwards;
+}
+
+.desktopLogo {
+    width: 200px;
+    margin-bottom: 4px;
+}
+
+.desktopHeading {
+    font-size: clamp(1.6rem, 2.8vw, 2.3rem);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+}
+
+.desktopHint {
+    font-size: 1rem;
+    color: var(--text-dim);
+}
+
+.desktopHint b {
+    color: var(--text);
+}
+
+.desktopPosters {
+    display: flex;
+    justify-content: center;
+    margin: 22px 0 18px;
+}
+
+.desktopPosters img {
+    width: 150px;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 16px;
+    box-shadow: var(--shadow-float), 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.desktopPosters img:nth-child(1) {
+    transform: translateX(22px) rotate(-8deg) scale(0.9);
+    opacity: 0.85;
+}
+
+.desktopPosters img:nth-child(2) {
+    position: relative;
+    z-index: 1;
+    transform: translateY(-10px);
+}
+
+.desktopPosters img:nth-child(3) {
+    transform: translateX(-22px) rotate(8deg) scale(0.9);
+    opacity: 0.85;
+}
+
+.desktopQuote {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.desktopQuote blockquote {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    font-style: italic;
+    color: var(--text-dim);
+}
+
+.desktopQuote figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.9rem;
+    color: var(--text-faint);
+}
+
+.desktopQuote figcaption s::before,
+.desktopQuote figcaption span::before {
+    content: '— ';
+}
+
+.desktopQuote figcaption span {
+    font-weight: 800;
+    color: var(--text);
+}
