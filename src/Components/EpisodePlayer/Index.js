@@ -107,6 +107,10 @@ function PlayerView({ show, episode }) {
     const [ended, setEnded] = useState(false);
     const [resumedAt, setResumedAt] = useState(null);
     const [idle, setIdle] = useState(false);
+    // Episodes are shot vertically; widescreen files get a compact 16:9 stage instead.
+    const [wide, setWide] = useState(false);
+    const playerRef = useRef(null);
+    const panelRef = useRef(null);
 
     const { slug } = show;
     const { number } = episode;
@@ -161,6 +165,7 @@ function PlayerView({ show, episode }) {
 
     function onLoadedMetadata() {
         const video = videoRef.current;
+        if (video && video.videoWidth && video.videoHeight) setWide(video.videoWidth > video.videoHeight);
         const entry = readEntry(slug, number);
         if (video && isStarted(entry) && !isFinished(entry) && entry.t < video.duration - 5) {
             video.currentTime = entry.t;
@@ -183,17 +188,22 @@ function PlayerView({ show, episode }) {
         startOver();
     }
 
+    function showPanel() {
+        const player = playerRef.current;
+        const panel = panelRef.current;
+        if (player && panel) player.scrollTo({ top: panel.offsetTop - player.querySelector('.playerTop').offsetHeight, behavior: 'smooth' });
+    }
+
     return (
         <div
-            className={`player ${idle ? 'isIdle' : ''}`}
+            ref={playerRef}
+            className={`player ${idle ? 'isIdle' : ''} ${wide ? 'isWide' : 'isTall'}`}
             role="dialog"
             aria-modal="true"
             aria-label={`${show.title}, ${episode.title}`}
             onPointerMove={wake}
             onPointerDown={wake}
         >
-            <div className="playerGlow" aria-hidden="true" style={{ backgroundImage: `url(${episode.stillLqip})` }} />
-
             <div className="playerTop">
                 <button className="btn btnGlass btnRound playerClose" onClick={close} aria-label="Close player">
                     <ChevronDownIcon />
@@ -258,7 +268,12 @@ function PlayerView({ show, episode }) {
                 {ended && !next && <Finale show={show} onReplay={replay} onClose={close} />}
             </div>
 
-            <div className="playerPanel">
+            <div className="playerPanel" ref={panelRef}>
+                <div className="playerGlow" aria-hidden="true" style={{ backgroundImage: `url(${episode.stillLqip})` }} />
+                <button className="panelHandle" onClick={showPanel}>
+                    <span className="panelGrabber" aria-hidden="true" />
+                    {show.episodes.length > 1 ? 'Episodes & details' : 'Details'}
+                </button>
                 <div className="playerInfo">
                     <span className="playerKicker">{show.title}</span>
                     <h2>{episode.title}</h2>
