@@ -4,7 +4,7 @@ import Nav from '../Nav/Index.js';
 import SmartImage from '../SmartImage/Index.js';
 import { PlayGlyph, PosterCard, ProgressBar, Row } from '../Cards/Index.js';
 import { CheckIcon, ChevronDownIcon, InfoIcon, PlayIcon, ShareIcon } from '../icons.js';
-import { episodeCountLabel, episodePath, getShow, showPath, shows } from '../../data/shows';
+import { episodeCountLabel, episodePath, getSeason, getShow, hasSeasons, lengthLabel, showPath, shows } from '../../data/shows';
 import { formatRemaining, fractionOf, getEntry, isFinished, resumePoint, useProgress } from '../../data/progress';
 import './style.css';
 
@@ -55,6 +55,24 @@ function Tabs({ value, onChange }) {
     );
 }
 
+function SeasonPicker({ show, value, onChange }) {
+    return (
+        <div className="seasonPicker" role="radiogroup" aria-label="Season">
+            {show.seasons.map((season) => (
+                <button
+                    key={season.number}
+                    role="radio"
+                    aria-checked={value === season.number}
+                    className={`seasonChip ${value === season.number ? 'isActive' : ''}`}
+                    onClick={() => onChange(season.number)}
+                >
+                    Season {season.number}
+                </button>
+            ))}
+        </div>
+    );
+}
+
 function EpisodeRow({ show, episode, entry }) {
     const finished = isFinished(entry);
     const fraction = fractionOf(entry);
@@ -92,6 +110,8 @@ function ShowPage({ slug }) {
     const [tab, setTab] = useState('episodes');
     const [disclaimerOpen, setDisclaimerOpen] = useState(false);
     const [toast, setToast] = useState(null);
+    // Open on the season they're up to (the new one, once they've finished the last).
+    const [seasonNumber, setSeasonNumber] = useState(() => (show ? resumePoint(progress, show).episode.season : 1));
 
     useEffect(() => {
         if (!toast) return undefined;
@@ -104,6 +124,7 @@ function ShowPage({ slug }) {
     const resume = resumePoint(progress, show);
     const watched = show.episodes.filter((ep) => isFinished(getEntry(progress, show.slug, ep.number))).length;
     const others = shows.filter((s) => s.slug !== show.slug);
+    const season = getSeason(show, seasonNumber);
 
     async function share() {
         const url = `${window.location.origin}${showPath(show)}`;
@@ -153,7 +174,7 @@ function ShowPage({ slug }) {
                         <span className="pill pillAccent">{show.badge}</span>
                         <span>{show.genre}</span>
                         <span className="dot" />
-                        <span>{episodeCountLabel(show)}</span>
+                        <span>{lengthLabel(show)}</span>
                         {watched > 0 && (
                             <>
                                 <span className="dot" />
@@ -203,16 +224,24 @@ function ShowPage({ slug }) {
 
                     <div id="show-tabpanel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="tabPanel" key={tab}>
                         {tab === 'episodes' ? (
-                            <ol className="epList">
-                                {show.episodes.map((episode) => (
-                                    <EpisodeRow
-                                        key={episode.number}
-                                        show={show}
-                                        episode={episode}
-                                        entry={getEntry(progress, show.slug, episode.number)}
-                                    />
-                                ))}
-                            </ol>
+                            <>
+                                {hasSeasons(show) && (
+                                    <div className="seasonBar">
+                                        <SeasonPicker show={show} value={season.number} onChange={setSeasonNumber} />
+                                        <span className="seasonCount">{episodeCountLabel(season)}</span>
+                                    </div>
+                                )}
+                                <ol className="epList" key={season.number}>
+                                    {season.episodes.map((episode) => (
+                                        <EpisodeRow
+                                            key={episode.number}
+                                            show={show}
+                                            episode={episode}
+                                            entry={getEntry(progress, show.slug, episode.number)}
+                                        />
+                                    ))}
+                                </ol>
+                            </>
                         ) : (
                             <div className="comingSoon">
                                 <span className="comingSoonIcon" aria-hidden="true">
@@ -233,7 +262,7 @@ function ShowPage({ slug }) {
                                 key={other.slug}
                                 item={other}
                                 to={showPath(other)}
-                                meta={`${other.genre} · ${episodeCountLabel(other)}`}
+                                meta={`${other.genre} · ${lengthLabel(other)}`}
                             />
                         ))}
                     </Row>

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SmartImage from '../SmartImage/Index.js';
 import { InfoIcon, PlayIcon } from '../icons.js';
-import { episodeCountLabel, episodePath, showPath } from '../../data/shows';
+import { episodePath, lengthLabel, showPath } from '../../data/shows';
 import { resumePoint, useProgress } from '../../data/progress';
 import './style.css';
 
@@ -120,7 +120,7 @@ export default function Hero({ items, tagline }) {
                                     <span className="heroMeta">
                                         {show.genre}
                                         <span className="dot" />
-                                        {episodeCountLabel(show)}
+                                        {lengthLabel(show)}
                                     </span>
                                 </div>
                                 <h2 className="heroTitle">{show.title}</h2>
